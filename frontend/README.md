@@ -1,36 +1,74 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Frontend StellarTrust
 
-## Getting Started
+Interface web em Next.js para interagir com o StellarTrust Gateway API. Permite registrar, verificar e revogar atestações on-chain de forma visual.
 
-First, run the development server:
+## Visão geral
+
+O frontend consome a API REST do `gateway-api` e expõe as três operações principais do serviço:
+
+- **Registrar**: envia `issuer`, `doc_hash` e `domain` para `POST /api/v1/attestations`.
+- **Verificar**: consulta `GET /api/v1/verify/{doc_hash}` e exibe o registro (emissor, domínio, timestamp, status de revogação).
+- **Revogar**: envia `issuer` para `POST /api/v1/attestations/{doc_hash}/revoke`.
+
+O campo "Texto base" gera automaticamente o SHA-256 usado como `doc_hash`.
+
+## Integração com o Gateway
+
+O arquivo `next.config.ts` define rewrites para encaminhar chamadas do frontend ao gateway:
+
+- `/api/:path*` -> `${GATEWAY_URL}/api/:path*`
+- `/gateway-health` -> `${GATEWAY_URL}/health`
+
+Por padrão, `GATEWAY_URL` é `http://127.0.0.1:8080`. Certifique-se de que o `gateway-api` esteja em execução antes de usar o frontend.
+
+## Pré-requisitos
+
+- Node.js 20+ (recomendado)
+- npm
+- Gateway API rodando localmente (ou URL acessível via `GATEWAY_URL`)
+
+## Configuração e execução
 
 ```bash
+# na pasta frontend/
+cd frontend
+
+# instalar dependências
+npm install
+
+# (opcional) apontar para outro gateway
+# export GATEWAY_URL=http://127.0.0.1:8080
+
+# iniciar em modo desenvolvimento
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Acesse: [http://localhost:3000](http://localhost:3000)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts disponíveis
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run dev    # servidor de desenvolvimento
+npm run build  # build de produção
+npm run start  # inicia build de produção
+npm run lint   # lint com ESLint
+```
 
-## Learn More
+## Estrutura relevante
 
-To learn more about Next.js, take a look at the following resources:
+```text
+frontend/
+├── app/
+│   ├── layout.tsx      # layout da aplicação
+│   ├── page.tsx        # tela principal (registrar/verificar/revogar)
+│   └── globals.css     # estilos globais
+├── next.config.ts      # rewrites/proxy para o gateway
+├── package.json
+└── README.md
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Observações
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- O `doc_hash` deve ser um SHA-256 hexadecimal válido (64 caracteres).
+- Em caso de `409`, o hash já foi registrado ou a atestação já foi revogada (conforme a operação).
+- Em caso de `502/503`, verifique se o gateway está ativo e se o Circuit Breaker/RPC da Stellar está saudável (`/health` no gateway).

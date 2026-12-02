@@ -7,8 +7,6 @@
 [![Stellar Soroban](https://img.shields.io/badge/Stellar-Soroban_Smart_Contracts-black?logo=stellar)](https://developers.stellar.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
----
-
 ## Contexto Acadêmico
 
 * **Instituição:** Universidade Federal do Ceará (UFC) – Campus Quixadá
@@ -23,27 +21,24 @@
 | [Relatório - Trabalho 2](docs/Relatorio-Trabalho-2-reuso-de-software-Josias.pdf) | Relatório completo da atividade: contexto, arquitetura, padrões de reuso aplicados e demonstração. |
 | [Apresentação - StellarTrust Service](docs/stellartrust-apresentacao.pdf) | Slides da apresentação (12 páginas, 16:9) cobrindo o serviço, o contrato de interface, os dois níveis de reuso e a conclusão. |
 
----
-
 ## Visão Geral da Solução
 
 O **StellarTrust** é um serviço genérico e independente de domínio projetado para garantir a **integridade, autenticidade e rastreabilidade temporal** de registros digitais (diplomas, certificados de extensão, laudos técnicos, comprovantes de logística reversa, entre outros) sem expor dados sensíveis em cadeia pública.
 
 Em vez de armazenar documentos completos, o serviço registra o **hash criptográfico SHA-256** do artefato vinculado à identidade do emissor (`Address`) e ao domínio de negócio (`domain`) em um **Smart Contract escrito em Rust e compilado para WebAssembly (`wasm32v1-none`)** na blockchain **Stellar (Soroban)**.
 
-Para viabilizar tanto o reuso nativo em blockchain quanto a integração transparente com sistemas corporativos tradicionais (Web2), o projeto é dividido em duas camadas desacopladas:
+Para viabilizar tanto o reuso nativo em blockchain quanto a integração transparente com sistemas corporativos tradicionais (Web2), o projeto é dividido em camadas desacopladas, com uma interface web de referência:
 
 1. **Core Service On-Chain (`stellartrust.wasm`):** Contrato inteligente imutável e reutilizável tanto por outros contratos via invocação cruzada (*Cross-Contract Wasm Reuse*) quanto por clientes externos.
 2. **Gateway REST Resiliente (`gateway-api`):** Microsserviço em Rust (`Axum`) que abstrai a complexidade de assinatura criptográfica e serialização XDR da Stellar, expondo uma **API REST documentada (OpenAPI / Swagger UI)** protegida pelos padrões arquiteturais **Circuit Breaker** e **Retry com Exponential Backoff**.
-
----
+3. **Frontend Web (`frontend/`):** Interface em Next.js que consome o Gateway REST para registrar, verificar e revogar atestações, funcionando como cliente de referência para integração Web2.
 
 ## Arquitetura do Sistema
 
 ```text
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │                           APLICAÇÕES CONSUMIDORAS                            │
-│  [Portal Certificados UFC]   [Sistema Rastreabilidade]   [Contrato Externo]  │
+│  [Frontend Web Next.js]   [Scripts / Sistemas Web2]   [Contrato Externo]      │
 └──────────────┬───────────────────────────┬────────────────────────┬──────────┘
                │ HTTP/REST (JSON)          │ HTTP/REST (JSON)       │ Cross-Contract
                ▼                           ▼                        │ (Wasm Invoke)
@@ -62,8 +57,6 @@ Para viabilizar tanto o reuso nativo em blockchain quanto a integração transpa
 │  • Armazenamento Persistente Descentralizado (Ledger Storage + TTL)          │
 └──────────────────────────────────────────────────────────────────────────────┘
 ```
-
----
 
 ## Estrutura do Repositório
 
@@ -88,17 +81,22 @@ stellartrust-service/
 │       ├── handlers.rs            # Endpoints REST (/attestations, /verify, /revoke)
 │       ├── resilience.rs          # Implementação de Circuit Breaker e Retry
 │       └── stellar_client.rs      # Integração com Soroban RPC / Stellar CLI
+├── frontend/                      # [Cliente Web] Interface Next.js integrada ao Gateway
+│   ├── app/
+│   │   ├── layout.tsx             # Layout da aplicação
+│   │   └── page.tsx               # Tela de registro, verificação e revogação
+│   ├── next.config.ts             # Rewrites/proxy para o gateway-api
+│   └── package.json
 ├── examples/                      # Scripts de demonstração de reuso multi-domínio
 │   ├── demo_ufc_certificados.sh   # Cenário 1: Emissão/validação de certificados acadêmicos
 │   └── demo_logistica_reversa.sh  # Cenário 2: Rastreabilidade de lotes de resíduos
 ├── docs/                          # Entregas em PDF e documentação técnica
 │   ├── Relatorio-Trabalho-2-reuso-de-software-Josias.pdf
 │   ├── stellartrust-apresentacao.pdf
+│   ├── evidencias-validacao/      # Evidências da execução do checklist de reuso
 │   └── validacao-reuso.md         # Checklist de validação do reuso
 └── README.md                      # Documentação principal do projeto
 ```
-
----
 
 ## Pré-requisitos e Configuração do Ambiente
 
@@ -127,7 +125,11 @@ Certifique-se de ter as seguintes ferramentas instaladas:
    stellar keys address alice
    ```
 
----
+4. **Node.js e npm** (para o frontend web, opcional):
+   ```bash
+   node --version   # recomendado: 20+
+   npm --version
+   ```
 
 ## Compilação, Testes e Deploy (Camada WebAssembly)
 
@@ -152,8 +154,6 @@ stellar contract deploy \
   --network testnet
 ```
 > **Nota:** Copie o `CONTRACT_ID` retornado (ex.: `CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC`) para utilizá-lo tanto no contrato consumidor quanto no Gateway REST.
-
----
 
 ## Executando o Gateway REST Resiliente (Camada SOA)
 
@@ -182,7 +182,23 @@ stellar contract deploy \
 | `POST` | `/api/v1/attestations/{doc_hash}/revoke` | Revoga uma atestação previamente emitida pelo mesmo emissor. |
 | `GET` | `/health` | Retorna o estado operacional da API e o estado atual do *Circuit Breaker* (`Closed`, `Open`, `HalfOpen`). |
 
----
+## Executando o Frontend Web (Next.js)
+
+O frontend em `frontend/` é um cliente de referência que consome o Gateway REST para registrar, verificar e revogar atestações.
+
+1. Certifique-se de que o `gateway-api` esteja rodando em `http://127.0.0.1:8080` (ou ajuste `GATEWAY_URL`).
+
+2. Instale as dependências e inicie o frontend:
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
+
+3. Acesse a interface no navegador:
+   * **Frontend:** `http://localhost:3000`
+
+O `next.config.ts` já possui rewrites que encaminham `/api/*` para o gateway configurado em `GATEWAY_URL` (padrão: `http://127.0.0.1:8080`). Para mais detalhes, consulte [frontend/README.md](frontend/README.md).
 
 ## Demonstração de Reuso (Múltiplos Contextos)
 
@@ -210,8 +226,6 @@ bash examples/demo_ufc_certificados.sh
 bash examples/demo_logistica_reversa.sh
 ```
 
----
-
 ## Padrões de Reuso e Resiliência Aplicados
 
 | Categoria | Padrão Aplicado | Implementação no Projeto |
@@ -223,13 +237,9 @@ bash examples/demo_logistica_reversa.sh
 | **Resiliência** | *Retry com Exponential Backoff* | Re-tentativas automáticas com atraso exponencial para lidar com latências transitórias de consenso na Testnet. |
 | **Resiliência** | *Idempotência por Chave Única* | Prevenção de registros duplicados garantida deterministicamente pelo armazenamento persistente indexado por `doc_hash`. |
 
----
-
 ## Autor
 
 * **Francisco Josias da Silva Batista** - Engenharia de Software - Universidade Federal do Ceará (Campus Quixadá)
-
----
 
 ## Licença
 
