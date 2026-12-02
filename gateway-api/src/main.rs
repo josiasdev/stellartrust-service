@@ -35,7 +35,9 @@ fn env_u64(name: &str, default: u64) -> u64 {
 
 #[tokio::main]
 async fn main() {
-    dotenv().ok();
+    if dotenv().is_err() {
+        dotenvy::from_filename("gateway-api/.env").ok();
+    }
     tracing_subscriber::registry()
         .with(
             tracing_subscriber::EnvFilter::try_from_default_env()
