@@ -19,7 +19,8 @@
 | Documento | Descrição |
 | :--- | :--- |
 | [Relatório - Trabalho 2](docs/Relatorio-Trabalho-2-reuso-de-software-Josias.pdf) | Relatório completo da atividade: contexto, arquitetura, padrões de reuso aplicados e demonstração. |
-| [Apresentação - StellarTrust Service](docs/stellartrust-apresentacao.pdf) | Slides da apresentação (13 páginas, 16:9) cobrindo o serviço completo (problema, arquitetura, contrato, padrões de reuso/resiliência, demonstração e reuso on-chain/off-chain), demonstração da interface web e resultados/conclusão. |
+| [Apresentação - StellarTrust Service (PDF)](docs/stellartrust-apresentacao.pdf) | Slides da apresentação (13 páginas, 16:9) cobrindo o serviço completo, demonstração da interface web e resultados/conclusão. |
+| [Apresentação - StellarTrust Service (PPTX)](docs/stellartrust-apresentacao.pptx) | Versão PowerPoint da apresentação (13 slides, 16:9), pronta para edição e para importação no Canva (Arquivo > Importar arquivo > PPTX). |
 
 ## Visão Geral da Solução
 
