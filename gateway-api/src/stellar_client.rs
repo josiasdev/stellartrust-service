@@ -169,16 +169,31 @@ impl StellarCliClient {
 
         let msg = if stderr.is_empty() { stdout } else { stderr };
         let lower = msg.to_lowercase();
-        if lower.contains("alreadyregistered") || lower.contains("already registered") {
+
+        // Mapeia erros do contrato Soroban (HostError: Error(Contract, #N)).
+        let is_contract_err = |n: u8| {
+            let p1 = format!("error(contract, #{n})");
+            let p2 = format!("contracterror({n})");
+            let p3 = format!("contract, #{n}");
+            lower.contains(&p1) || lower.contains(&p2) || lower.contains(&p3)
+        };
+
+        if lower.contains("alreadyregistered")
+            || lower.contains("already registered")
+            || is_contract_err(1)
+        {
             return Err(StellarClientError::AlreadyRegistered(msg));
         }
-        if lower.contains("alreadyrevoked") || lower.contains("already revoked") {
+        if lower.contains("alreadyrevoked")
+            || lower.contains("already revoked")
+            || is_contract_err(4)
+        {
             return Err(StellarClientError::AlreadyRevoked(msg));
         }
-        if lower.contains("unauthorized") {
+        if lower.contains("unauthorized") || is_contract_err(3) {
             return Err(StellarClientError::Unauthorized(msg));
         }
-        if lower.contains("notfound") || lower.contains("not found") {
+        if lower.contains("notfound") || lower.contains("not found") || is_contract_err(2) {
             return Err(StellarClientError::NotFound(msg));
         }
         if lower.contains("timeout")

@@ -1,0 +1,300 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
+const DEFAULT_ISSUER =
+  "GDVQ7RSPCEBPDZ4OXBEDTPTMGRC3GTW5TWDTM6VNCTATHOFIHJYPL4PF";
+
+type ActionResult = {
+  ok: boolean;
+  status: number;
+  message: string;
+  data?: unknown;
+} | null;
+
+async function sha256Hex(input: string): Promise<string> {
+  const bytes = new TextEncoder().encode(input);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+export default function Home() {
+  const [payloadText, setPayloadText] = useState(
+    "UFC-QUIXADA-EXTENSAO|certificado-extensao|aluno:josias-batista"
+  );
+  const [docHash, setDocHash] = useState("");
+  const [issuer, setIssuer] = useState(DEFAULT_ISSUER);
+  const [domain, setDomain] = useState("UFC-QUIXADA-EXTENSAO");
+
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState<ActionResult>(null);
+
+  useEffect(() => {
+    let active = true;
+    if (!payloadText) return;
+    sha256Hex(payloadText).then((hash) => {
+      if (active) setDocHash(hash);
+    });
+    return () => {
+      active = false;
+    };
+  }, [payloadText]);
+
+  async function handleRegister(e: React.FormEvent) {
+    e.preventDefault();
+    setLoading(true);
+    setResult(null);
+    try {
+      const res = await fetch("/api/v1/attestations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          issuer,
+          doc_hash: docHash,
+          domain,
+        }),
+      });
+      const text = await res.text();
+      let parsed: unknown = text;
+      try {
+        parsed = JSON.parse(text);
+      } catch {
+        // keep text
+      }
+      const apiError =
+        typeof parsed === "object" && parsed !== null && "error" in parsed
+          ? String((parsed as { error: unknown }).error)
+          : null;
+      setResult({
+        ok: res.ok,
+        status: res.status,
+        message: res.ok
+          ? "Atestação registrada com sucesso"
+          : res.status === 409
+            ? "Atestação já registrada para este doc_hash"
+            : apiError
+              ? `Erro ao registrar: ${apiError}`
+              : "Erro ao registrar atestação",
+        data: parsed,
+      });
+    } catch (err) {
+      setResult({
+        ok: false,
+        status: 0,
+        message: err instanceof Error ? err.message : "Erro de rede",
+      });
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleVerify() {
+    setLoading(true);
+    setResult(null);
+    try {
+      const res = await fetch(`/api/v1/verify/${docHash}`);
+      const text = await res.text();
+      let parsed: unknown = text;
+      try {
+        parsed = JSON.parse(text);
+      } catch {
+        // keep text
+      }
+      const apiError =
+        typeof parsed === "object" && parsed !== null && "error" in parsed
+          ? String((parsed as { error: unknown }).error)
+          : null;
+      setResult({
+        ok: res.ok,
+        status: res.status,
+        message: res.ok
+          ? "Atestação encontrada"
+          : res.status === 404
+            ? "Atestação não encontrada para este doc_hash (registre primeiro)"
+            : apiError
+              ? `Erro ao verificar: ${apiError}`
+              : "Erro ao verificar atestação",
+        data: parsed,
+      });
+    } catch (err) {
+      setResult({
+        ok: false,
+        status: 0,
+        message: err instanceof Error ? err.message : "Erro de rede",
+      });
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleRevoke() {
+    setLoading(true);
+    setResult(null);
+    try {
+      const res = await fetch(`/api/v1/attestations/${docHash}/revoke`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ issuer }),
+      });
+      const text = await res.text();
+      let parsed: unknown = text;
+      try {
+        parsed = JSON.parse(text);
+      } catch {
+        // keep plain text confirmation
+      }
+      const apiError =
+        typeof parsed === "object" && parsed !== null && "error" in parsed
+          ? String((parsed as { error: unknown }).error)
+          : null;
+      setResult({
+        ok: res.ok,
+        status: res.status,
+        message: res.ok
+          ? "Atestação revogada com sucesso"
+          : res.status === 409
+            ? "Atestação já revogada"
+            : res.status === 403
+              ? "Emissor não autorizado a revogar esta atestação"
+              : res.status === 404
+                ? "Atestação não encontrada para este doc_hash"
+                : apiError
+                  ? `Erro ao revogar: ${apiError}`
+                  : "Erro ao revogar atestação",
+        data: parsed,
+      });
+    } catch (err) {
+      setResult({
+        ok: false,
+        status: 0,
+        message: err instanceof Error ? err.message : "Erro de rede",
+      });
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <main className="min-h-screen bg-neutral-950 text-neutral-100 p-6 md:p-10">
+      <div className="mx-auto max-w-2xl space-y-6">
+        <header className="border-b border-neutral-800 pb-4">
+          <h1 className="text-xl font-semibold text-white">StellarTrust</h1>
+          <p className="text-sm text-neutral-400">
+            Registro, verificação e revogação de atestações
+          </p>
+        </header>
+
+        <section className="rounded-lg border border-neutral-800 bg-neutral-900 p-5">
+          <form onSubmit={handleRegister} className="space-y-4">
+            <div>
+              <label className="block text-xs font-medium text-neutral-300 mb-1">
+                Texto base (gera SHA-256)
+              </label>
+              <input
+                type="text"
+                value={payloadText}
+                onChange={(e) => setPayloadText(e.target.value)}
+                className="w-full rounded border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 focus:border-blue-500 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-neutral-300 mb-1">
+                doc_hash
+              </label>
+              <input
+                type="text"
+                value={docHash}
+                onChange={(e) => setDocHash(e.target.value)}
+                required
+                className="w-full rounded border border-neutral-700 bg-neutral-950 px-3 py-2 font-mono text-xs text-blue-400 focus:border-blue-500 focus:outline-none"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label className="block text-xs font-medium text-neutral-300 mb-1">
+                  Issuer (conta Stellar)
+                </label>
+                <input
+                  type="text"
+                  value={issuer}
+                  onChange={(e) => setIssuer(e.target.value)}
+                  required
+                  className="w-full rounded border border-neutral-700 bg-neutral-950 px-3 py-2 font-mono text-xs text-neutral-100 focus:border-blue-500 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-neutral-300 mb-1">
+                  Domínio
+                </label>
+                <input
+                  type="text"
+                  value={domain}
+                  onChange={(e) => setDomain(e.target.value)}
+                  required
+                  className="w-full rounded border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 focus:border-blue-500 focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2 pt-2">
+              <button
+                type="submit"
+                disabled={loading || !docHash}
+                className="rounded bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-500 disabled:opacity-50"
+              >
+                {loading ? "Enviando..." : "Registrar"}
+              </button>
+
+              <button
+                type="button"
+                onClick={handleVerify}
+                disabled={loading || !docHash}
+                className="rounded border border-blue-700 bg-blue-950/50 px-4 py-2 text-sm font-medium text-blue-300 hover:bg-blue-900/60 disabled:opacity-50"
+              >
+                Verificar
+              </button>
+
+              <button
+                type="button"
+                onClick={handleRevoke}
+                disabled={loading || !docHash}
+                className="rounded border border-red-800 bg-red-950/40 px-4 py-2 text-sm font-medium text-red-300 hover:bg-red-900/50 disabled:opacity-50"
+              >
+                Revogar
+              </button>
+            </div>
+          </form>
+        </section>
+
+        {result && (
+          <section
+            className={`rounded-lg border p-4 space-y-2 ${
+              result.ok
+                ? "border-blue-800 bg-neutral-900"
+                : "border-red-800 bg-red-950/30"
+            }`}
+          >
+            <div className="flex items-center justify-between text-sm">
+              <span className="font-medium">{result.message}</span>
+              <span className="font-mono text-xs text-neutral-400">
+                HTTP {result.status}
+              </span>
+            </div>
+            {result.data !== undefined && (
+              <pre className="overflow-x-auto rounded bg-neutral-950 p-3 font-mono text-xs text-neutral-200">
+                {typeof result.data === "string"
+                  ? result.data
+                  : JSON.stringify(result.data, null, 2)}
+              </pre>
+            )}
+          </section>
+        )}
+      </div>
+    </main>
+  );
+}
