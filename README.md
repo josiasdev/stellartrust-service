@@ -16,6 +16,13 @@
 * **Docente:** Prof. Francisco Victor da Silva Pinheiro
 * **Atividade:** Trabalho 2 - Desenvolvimento de Serviço Reutilizável (**Opção A: Serviço Reutilizável / SOA & Microsserviços**)
 
+### Entregas (PDF)
+
+| Documento | Descrição |
+| :--- | :--- |
+| [Relatório - Trabalho 2](docs/Relatorio-Trabalho-2-reuso-de-software-Josias.pdf) | Relatório completo da atividade: contexto, arquitetura, padrões de reuso aplicados e demonstração. |
+| [Apresentação - StellarTrust Service](docs/stellartrust-apresentacao.pdf) | Slides da apresentação (12 páginas, 16:9) cobrindo o serviço, o contrato de interface, os dois níveis de reuso e a conclusão. |
+
 ---
 
 ## Visão Geral da Solução
@@ -84,7 +91,10 @@ stellartrust-service/
 ├── examples/                      # Scripts de demonstração de reuso multi-domínio
 │   ├── demo_ufc_certificados.sh   # Cenário 1: Emissão/validação de certificados acadêmicos
 │   └── demo_logistica_reversa.sh  # Cenário 2: Rastreabilidade de lotes de resíduos
-├── docs/                          # Relatório técnico (PDF) e diagramas arquiteturais
+├── docs/                          # Entregas em PDF e documentação técnica
+│   ├── Relatorio-Trabalho-2-reuso-de-software-Josias.pdf
+│   ├── stellartrust-apresentacao.pdf
+│   └── validacao-reuso.md         # Checklist de validação do reuso
 └── README.md                      # Documentação principal do projeto
 ```
 
