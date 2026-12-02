@@ -216,25 +216,39 @@ export default function Home() {
               <label className="block text-xs font-medium text-neutral-300 mb-1">
                 Cenario de demo
               </label>
-              <div className="flex gap-2">
-                <select
-                  value={scenario}
-                  onChange={(e) => applyScenario(e.target.value as Scenario)}
-                  className="w-full rounded border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 focus:border-blue-500 focus:outline-none"
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => applyScenario("ufc")}
+                  className={`rounded px-3 py-2 text-sm font-medium border ${
+                    scenario === "ufc"
+                      ? "bg-blue-600 border-blue-500 text-white"
+                      : "bg-neutral-950 border-neutral-700 text-neutral-300 hover:bg-neutral-800"
+                  }`}
                 >
-                  <option value="ufc">UFC - Certificados de extensao</option>
-                  <option value="logistica-reversa">Logistica Reversa - Rastreabilidade de residuos</option>
-                </select>
+                  UFC - Certificados
+                </button>
+                <button
+                  type="button"
+                  onClick={() => applyScenario("logistica-reversa")}
+                  className={`rounded px-3 py-2 text-sm font-medium border ${
+                    scenario === "logistica-reversa"
+                      ? "bg-blue-600 border-blue-500 text-white"
+                      : "bg-neutral-950 border-neutral-700 text-neutral-300 hover:bg-neutral-800"
+                  }`}
+                >
+                  Logistica Reversa
+                </button>
                 <button
                   type="button"
                   onClick={() => applyScenario(scenario)}
-                  className="shrink-0 rounded border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm text-neutral-200 hover:bg-neutral-800"
+                  className="ml-auto rounded border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm text-neutral-200 hover:bg-neutral-800"
                 >
                   Novo payload
                 </button>
               </div>
               <p className="mt-1 text-xs text-neutral-500">
-                Trocar cenario preenche dominio e texto base; &quot;Novo payload&quot; gera timestamp novo para evitar 409.
+                Selecione a aba para preencher dominio e texto base; &quot;Novo payload&quot; gera timestamp novo para evitar 409.
               </p>
             </div>
 

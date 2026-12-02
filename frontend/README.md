@@ -14,12 +14,12 @@ O campo "Texto base" gera automaticamente o SHA-256 usado como `doc_hash`.
 
 ## Cenários de demo
 
-A interface inclui presets alinhados aos scripts de `examples/`:
+A interface possui abas com presets alinhados aos scripts de `examples/`:
 
-- **UFC - Certificados de extensao**: domínio `UFC-QUIXADA-EXTENSAO`, payload de certificado acadêmico.
-- **Logística Reversa - Rastreabilidade de residuos**: domínio `RASTREABILIDADE-RESIDUOS`, payload de lote de resíduos.
+- **UFC - Certificados**: domínio `UFC-QUIXADA-EXTENSAO`, payload de certificado acadêmico.
+- **Logística Reversa**: domínio `RASTREABILIDADE-RESIDUOS`, payload de lote de resíduos.
 
-Ao selecionar um cenário, o frontend preenche domínio e texto base com timestamp atual. O botão "Novo payload" gera outro timestamp para evitar conflito `409` em reexecuções.
+Ao selecionar uma aba, o frontend preenche domínio e texto base com timestamp atual. O botão "Novo payload" gera outro timestamp para evitar conflito `409` em reexecuções.
 
 ## Integração com o Gateway
 
