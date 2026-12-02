@@ -36,13 +36,16 @@ function buildPayload(scenario: Scenario): { payload: string; domain: string } {
   };
 }
 
+const INITIAL_PAYLOAD =
+  "UFC-QUIXADA-EXTENSAO|certificado-extensao|aluno:josias-batista";
+const INITIAL_DOMAIN = "UFC-QUIXADA-EXTENSAO";
+
 export default function Home() {
-  const initial = buildPayload("ufc");
   const [scenario, setScenario] = useState<Scenario>("ufc");
-  const [payloadText, setPayloadText] = useState(initial.payload);
+  const [payloadText, setPayloadText] = useState(INITIAL_PAYLOAD);
   const [docHash, setDocHash] = useState("");
   const [issuer, setIssuer] = useState(DEFAULT_ISSUER);
-  const [domain, setDomain] = useState(initial.domain);
+  const [domain, setDomain] = useState(INITIAL_DOMAIN);
 
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<ActionResult>(null);
@@ -57,6 +60,12 @@ export default function Home() {
       active = false;
     };
   }, [payloadText]);
+
+  useEffect(() => {
+    const preset = buildPayload("ufc");
+    setPayloadText(preset.payload);
+    setDomain(preset.domain);
+  }, []);
 
   function applyScenario(next: Scenario) {
     const preset = buildPayload(next);
