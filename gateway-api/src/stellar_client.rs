@@ -7,22 +7,58 @@ use utoipa::ToSchema;
 
 use crate::resilience::{call_with_resilience, CircuitBreaker, ResilienceError};
 
+/// Registro de atestação retornado pelo contrato StellarTrust.
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema, PartialEq, Eq)]
+#[schema(example = json!({
+    "issuer": "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF",
+    "doc_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "domain": "UFC-QUIXADA-EXTENSAO",
+    "timestamp": 1717200000,
+    "revoked": false
+}))]
 pub struct AttestationRecordDto {
+    /// Conta Stellar do emissor que registrou a atestação.
+    #[schema(example = "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF")]
     pub issuer: String,
+    /// Hash SHA-256 do documento (hex, 64 caracteres).
+    #[schema(example = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855")]
     pub doc_hash: String,
+    /// Domínio de negócio da atestação.
+    #[schema(example = "UFC-QUIXADA-EXTENSAO")]
     pub domain: String,
+    /// Momento do registro no ledger (Unix timestamp, segundos).
+    #[schema(example = 1717200000)]
     pub timestamp: u64,
+    /// Indica se a atestação foi revogada pelo emissor.
+    #[schema(example = false)]
     pub revoked: bool,
 }
 
+/// Metadados retornados após o envio de uma atestação para registro.
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema, PartialEq, Eq)]
+#[schema(example = json!({
+    "issuer": "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF",
+    "doc_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "domain": "UFC-QUIXADA-EXTENSAO",
+    "status": "submitted",
+    "tx_hash": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+}))]
 pub struct AttestationTxMetadata {
+    /// Conta Stellar do emissor.
+    #[schema(example = "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF")]
     pub issuer: String,
+    /// Hash SHA-256 normalizado do documento (hex, 64 caracteres).
+    #[schema(example = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855")]
     pub doc_hash: String,
+    /// Domínio de negócio da atestação.
+    #[schema(example = "UFC-QUIXADA-EXTENSAO")]
     pub domain: String,
+    /// Status do envio da transação (ex.: `submitted`).
+    #[schema(example = "submitted")]
     pub status: String,
+    /// Hash da transação na rede Stellar, quando disponível.
     #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(example = "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2")]
     pub tx_hash: Option<String>,
 }
 

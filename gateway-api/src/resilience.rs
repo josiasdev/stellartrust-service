@@ -4,11 +4,16 @@ use std::time::{Duration, Instant};
 use serde::Serialize;
 use utoipa::ToSchema;
 
+/// Estado do Circuit Breaker que protege chamadas ao Soroban RPC.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, ToSchema)]
 #[serde(rename_all = "PascalCase")]
+#[schema(example = "Closed")]
 pub enum CircuitState {
+    /// Operação normal: chamadas são permitidas.
     Closed,
+    /// Circuito aberto: falhas recentes excederam o limiar; chamadas são bloqueadas temporariamente.
     Open,
+    /// Meio-aberto: janela de recuperação; uma chamada de sondagem é permitida para testar o serviço.
     HalfOpen,
 }
 
