@@ -20,13 +20,29 @@ async function sha256Hex(input: string): Promise<string> {
     .join("");
 }
 
+type Scenario = "ufc" | "logistica-reversa";
+
+function buildPayload(scenario: Scenario): { payload: string; domain: string } {
+  const ts = Math.floor(Date.now() / 1000);
+  if (scenario === "logistica-reversa") {
+    return {
+      payload: `RASTREABILIDADE-RESIDUOS|lote-residuos|lote:LR-2026-0042|peso:1250kg|${ts}`,
+      domain: "RASTREABILIDADE-RESIDUOS",
+    };
+  }
+  return {
+    payload: `UFC-QUIXADA-EXTENSAO|certificado-extensao|aluno:josias-batista|${ts}`,
+    domain: "UFC-QUIXADA-EXTENSAO",
+  };
+}
+
 export default function Home() {
-  const [payloadText, setPayloadText] = useState(
-    "UFC-QUIXADA-EXTENSAO|certificado-extensao|aluno:josias-batista"
-  );
+  const initial = buildPayload("ufc");
+  const [scenario, setScenario] = useState<Scenario>("ufc");
+  const [payloadText, setPayloadText] = useState(initial.payload);
   const [docHash, setDocHash] = useState("");
   const [issuer, setIssuer] = useState(DEFAULT_ISSUER);
-  const [domain, setDomain] = useState("UFC-QUIXADA-EXTENSAO");
+  const [domain, setDomain] = useState(initial.domain);
 
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<ActionResult>(null);
@@ -41,6 +57,14 @@ export default function Home() {
       active = false;
     };
   }, [payloadText]);
+
+  function applyScenario(next: Scenario) {
+    const preset = buildPayload(next);
+    setScenario(next);
+    setPayloadText(preset.payload);
+    setDomain(preset.domain);
+    setResult(null);
+  }
 
   async function handleRegister(e: React.FormEvent) {
     e.preventDefault();
@@ -188,6 +212,32 @@ export default function Home() {
 
         <section className="rounded-lg border border-neutral-800 bg-neutral-900 p-5">
           <form onSubmit={handleRegister} className="space-y-4">
+            <div>
+              <label className="block text-xs font-medium text-neutral-300 mb-1">
+                Cenario de demo
+              </label>
+              <div className="flex gap-2">
+                <select
+                  value={scenario}
+                  onChange={(e) => applyScenario(e.target.value as Scenario)}
+                  className="w-full rounded border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 focus:border-blue-500 focus:outline-none"
+                >
+                  <option value="ufc">UFC - Certificados de extensao</option>
+                  <option value="logistica-reversa">Logistica Reversa - Rastreabilidade de residuos</option>
+                </select>
+                <button
+                  type="button"
+                  onClick={() => applyScenario(scenario)}
+                  className="shrink-0 rounded border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm text-neutral-200 hover:bg-neutral-800"
+                >
+                  Novo payload
+                </button>
+              </div>
+              <p className="mt-1 text-xs text-neutral-500">
+                Trocar cenario preenche dominio e texto base; &quot;Novo payload&quot; gera timestamp novo para evitar 409.
+              </p>
+            </div>
+
             <div>
               <label className="block text-xs font-medium text-neutral-300 mb-1">
                 Texto base (gera SHA-256)
