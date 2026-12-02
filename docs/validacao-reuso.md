@@ -5,7 +5,7 @@ Objetivo: evidenciar que a mesma instância do `gateway-api` (e do contrato `ste
 ## Resultado da execução
 
 - **Data:** 2026-12-02
-- **Ambiente:** Linux, Rust 1.100.0, target `wasm32v1-none`, Stellar CLI instalado, `curl`/`jq`/`sha256sum` disponíveis, `shellcheck` não instalado.
+- **Ambiente:** Linux, Rust 1.100.0, target `wasm32v1-none`, Stellar CLI instalado, `curl`/`jq`/`sha256sum` disponíveis, `shellcheck` v0.10.0.
 - **Gateway:** `http://localhost:8080` ativo, `GET /health` => `{"status":"ok","circuit_breaker":"Closed"}`.
 - **Contratos (local):** `cargo test -p stellartrust -p consumer_certificates` => **8 testes passando** (6 do core + 2 do consumer cross-contract).
 - **Cenários E2E (testnet, via gateway):** UFC e Logística Reversa concluídos com sucesso (registro 201, verify false, revoke 200, verify true).
@@ -91,7 +91,7 @@ command -v shellcheck >/dev/null && shellcheck examples/demo_ufc_certificados.sh
 
 - [x] `bash -n examples/demo_ufc_certificados.sh` — OK.
 - [x] `bash -n examples/demo_logistica_reversa.sh` — OK.
-- [ ] `shellcheck` — **não instalado** no ambiente; validação sintática coberta por `bash -n`.
+- [x] `shellcheck examples/demo_ufc_certificados.sh examples/demo_logistica_reversa.sh` — OK (ShellCheck v0.10.0, sem achados).
 
 ## 7. Troubleshooting
 
