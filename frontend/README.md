@@ -12,6 +12,15 @@ O frontend consome a API REST do `gateway-api` e expõe as três operações pri
 
 O campo "Texto base" gera automaticamente o SHA-256 usado como `doc_hash`.
 
+## Cenários de demo
+
+A interface inclui presets alinhados aos scripts de `examples/`:
+
+- **UFC - Certificados de extensao**: domínio `UFC-QUIXADA-EXTENSAO`, payload de certificado acadêmico.
+- **Logística Reversa - Rastreabilidade de residuos**: domínio `RASTREABILIDADE-RESIDUOS`, payload de lote de resíduos.
+
+Ao selecionar um cenário, o frontend preenche domínio e texto base com timestamp atual. O botão "Novo payload" gera outro timestamp para evitar conflito `409` em reexecuções.
+
 ## Integração com o Gateway
 
 O arquivo `next.config.ts` define rewrites para encaminhar chamadas do frontend ao gateway:

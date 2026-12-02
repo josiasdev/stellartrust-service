@@ -184,7 +184,7 @@ stellar contract deploy \
 
 ## Executando o Frontend Web (Next.js)
 
-O frontend em `frontend/` é um cliente de referência que consome o Gateway REST para registrar, verificar e revogar atestações.
+O frontend em `frontend/` é um cliente de referência que consome o Gateway REST para registrar, verificar e revogar atestações. A interface suporta as demos multi-domínio do projeto (UFC - Certificados de extensão e Logística Reversa - Rastreabilidade de resíduos), preenchendo domínio e payload de exemplo na mesma tela.
 
 1. Certifique-se de que o `gateway-api` esteja rodando em `http://127.0.0.1:8080` (ou ajuste `GATEWAY_URL`).
 
