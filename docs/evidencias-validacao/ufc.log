@@ -1,0 +1,25 @@
+=== Domínio: UFC-QUIXADA-EXTENSAO ===
+Payload:   UFC-QUIXADA-EXTENSAO|certificado-extensao|aluno:josias-batista|1796234271
+DOC_HASH:  0da03c9d3042aad818e7284f922762df65ae436ea550080ce687384787964f36
+ISSUER:    alice
+
+[1/4] Registrando atestação...
+HTTP 201
+OK
+
+[2/4] Verificando (espera revoked=false)...
+HTTP 200
+Revogado? false
+Timestamp: 1796234276
+OK
+
+[3/4] Revogando atestação...
+HTTP 200
+OK
+
+[4/4] Verificando (espera revoked=true)...
+HTTP 200
+Revogado? true
+OK
+
+=== Cenário UFC concluído com sucesso ===

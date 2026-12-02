@@ -1,0 +1,1 @@
+{"openapi":"3.1.0","info":{"title":"gateway-api","description":"","license":{"name":""},"version":"0.1.0"},"paths":{"/api/v1/attestations":{"post":{"tags":["stellartrust"],"operationId":"register_atte
